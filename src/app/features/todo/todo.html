@@ -1,0 +1,359 @@
+<div class="min-h-screen bg-slate-50">
+
+  <div class="flex">
+
+    <!-- Sidebar -->
+    <aside
+      class="hidden lg:flex w-64 min-h-screen bg-white border-r
+             border-slate-200 p-6 flex-col">
+
+      <h1 class="text-2xl font-bold text-violet-600 mb-10">
+        Taskly
+      </h1>
+
+      <nav class="space-y-2">
+        <button
+          class="w-full flex items-center gap-3 px-4 py-3
+                 rounded-xl bg-violet-50 text-violet-600 font-medium">
+          🏠 Dashboard
+        </button>
+      </nav>
+
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 p-6 lg:p-10 max-w-7xl mx-auto w-full">
+
+      <!-- Header -->
+      <div class="flex justify-between items-center mb-8">
+
+        <div>
+
+          <p class="text-sm text-slate-400">
+            Wednesday, August 20
+          </p>
+
+          <h2 class="text-3xl font-bold text-slate-800 mt-1">
+            Good evening 👋
+          </h2>
+
+          <p class="text-slate-500 mt-2">
+            Let's get things done today.
+          </p>
+
+        </div>
+
+        <div
+          class="w-11 h-11 rounded-full bg-violet-600
+                 text-white flex items-center justify-center
+                 font-bold">
+          S
+        </div>
+
+      </div>
+
+      <!-- Add Task -->
+      <div
+        class="bg-white rounded-2xl p-4 shadow-sm
+               border border-slate-100 mb-6">
+
+        <!-- Title + Button -->
+        <div class="flex gap-2 mb-2">
+
+          <input
+            type="text"
+            placeholder="What needs to be done?"
+            [ngModel]="newTodoTitle()"
+            (ngModelChange)="newTodoTitle.set($event)"
+            (keyup.enter)="addTodo()"
+            class="flex-1 px-4 py-3 outline-none
+                   text-slate-700 border border-slate-200
+                   rounded-xl">
+
+          <button
+            (click)="addTodo()"
+            class="bg-violet-600 hover:bg-violet-700
+                   text-white px-6 py-3 rounded-xl
+                   font-medium transition">
+            + Add Task
+          </button>
+
+        </div>
+
+        <!-- Description -->
+        <input
+          type="text"
+          placeholder="Add a description..."
+          [ngModel]="newTodoDescription()"
+          (ngModelChange)="newTodoDescription.set($event)"
+          class="w-full px-4 py-3 outline-none
+                 text-slate-600 border border-slate-200
+                 rounded-xl mb-2">
+
+        <input
+  type="datetime-local"
+  [ngModel]="newTodoDueAt()"
+  (ngModelChange)="newTodoDueAt.set($event)"
+  class="w-full px-4 py-3 mt-2 outline-none
+         text-slate-600 border border-slate-200
+         rounded-xl"
+>
+
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+        <!-- Total -->
+        <div
+          class="bg-white p-5 rounded-2xl
+                 border border-slate-100">
+
+          <p class="text-sm text-slate-400">
+            Total Tasks
+          </p>
+
+          <p class="text-3xl font-bold mt-2">
+            {{ totalTasks() }}
+          </p>
+
+        </div>
+
+        <!-- Completed -->
+        <div
+          class="bg-white p-5 rounded-2xl
+                 border border-slate-100">
+
+          <p class="text-sm text-slate-400">
+            Completed
+          </p>
+
+          <p class="text-3xl font-bold text-green-500 mt-2">
+            {{ completedTasks() }}
+          </p>
+
+        </div>
+
+        <!-- Pending -->
+        <div
+          class="bg-white p-5 rounded-2xl
+                 border border-slate-100">
+
+          <p class="text-sm text-slate-400">
+            Pending
+          </p>
+
+          <p class="text-3xl font-bold text-orange-500 mt-2">
+            {{ pendingTasks() }}
+          </p>
+
+        </div>
+
+        <!-- High Priority -->
+        <div
+          class="bg-white p-5 rounded-2xl
+                 border border-slate-100">
+
+          <p class="text-sm text-slate-400">
+            High Priority
+          </p>
+
+          <p class="text-3xl font-bold text-red-500 mt-2">
+            0
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- Tasks -->
+      <div
+        class="bg-white rounded-2xl
+               border border-slate-100">
+
+        <!-- Tasks Header -->
+        <div
+          class="p-5 border-b border-slate-100
+                 flex justify-between items-center">
+
+          <div>
+
+            <h3 class="text-xl font-bold text-slate-800">
+              My Tasks
+            </h3>
+
+            <p class="text-sm text-slate-400 mt-1">
+              Stay organized and productive.
+            </p>
+
+          </div>
+
+          <!-- Search -->
+          <input
+            type="text"
+            placeholder="Search..."
+            (input)="onSearch($event)"
+            class="border border-slate-200 rounded-xl
+                   px-4 py-2 outline-none
+                   focus:ring-2 focus:ring-violet-200">
+
+        </div>
+
+        <!-- Loading -->
+        @if (loading()) {
+
+          <div class="p-10 text-center text-slate-400">
+            Loading tasks...
+          </div>
+
+        }
+
+        <!-- Empty -->
+        @else if (filteredTodos().length === 0) {
+
+          <div class="p-10 text-center text-slate-400">
+            No tasks found.
+          </div>
+
+        }
+
+        <!-- Tasks -->
+        @else {
+
+          @for (todo of filteredTodos(); track todo.id) {
+
+            <div
+              class="p-5 flex items-center gap-4
+                     border-b border-slate-100
+                     transition"
+              [class.bg-green-50]="todo.is_completed"
+              [class.opacity-60]="todo.is_completed">
+
+              <!-- Checkbox -->
+              <input
+                type="checkbox"
+                [checked]="todo.is_completed"
+                (change)="completeTodo(todo)"
+                [disabled]="todo.is_completed"
+                class="w-5 h-5 accent-violet-600">
+
+              <!-- Task Content -->
+              <div class="flex-1">
+
+                <!-- Title -->
+                <h4
+                  class="font-semibold"
+                  [class.text-slate-700]="!todo.is_completed"
+                  [class.text-green-600]="todo.is_completed"
+                  [class.line-through]="todo.is_completed">
+
+                  {{ todo.title }}
+
+                </h4>
+
+                <!-- Description -->
+                @if (todo.description) {
+
+                  <p
+                    class="text-sm text-slate-500 mt-1"
+                    [class.line-through]="todo.is_completed">
+
+                    {{ todo.description }}
+
+                  </p>
+
+                }
+
+                <!-- Details -->
+                <div
+                  class="flex gap-4 mt-2
+                         text-xs text-slate-400">
+
+                  <span>
+                    📚 Task
+                  </span>
+
+                  <!-- Due Date -->
+                  @if (todo.due_at) {
+
+                    <span>
+                      📅 {{ todo.due_at }}
+                    </span>
+
+                  }
+
+                </div>
+
+              </div>
+
+              <!-- Completed -->
+              @if (todo.is_completed) {
+
+                <span
+                  class="px-3 py-1 rounded-full
+                         text-xs font-semibold
+                         bg-green-50 text-green-500">
+
+                  Completed
+
+                </span>
+
+              }
+
+              <!-- Pending -->
+              @else {
+
+                <span
+                  class="px-3 py-1 rounded-full
+                         text-xs font-semibold
+                         bg-orange-50 text-orange-500">
+
+                  Pending
+
+                </span>
+
+              }
+
+              <!-- Delete -->
+              <button
+                (click)="deleteTodo(todo.id)"
+                class="px-3 py-2 rounded-lg
+                       text-red-400
+                       hover:bg-red-50
+                       hover:text-red-600
+                       transition">
+
+                Delete
+
+              </button>
+
+              <!-- Complete -->
+              @if (!todo.is_completed) {
+
+                <button
+                  (click)="completeTodo(todo)"
+                  class="px-3 py-2 rounded-lg
+                         bg-violet-600
+                         text-white
+                         hover:bg-violet-700
+                         transition">
+
+                  Complete
+
+                </button>
+
+              }
+
+            </div>
+
+          }
+
+        }
+
+      </div>
+
+    </main>
+
+  </div>
+
+</div>
